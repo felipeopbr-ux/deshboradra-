@@ -7981,6 +7981,30 @@ html:root:not(.zz):not(.zz):not(.zz):not(.zz):not(.zz){
 & #backupBox{border-top:1px solid rgb(var(--cf-border))}
 & #backupBox .sb-title{font-size:.75rem;font-weight:700;color:rgb(var(--cf-text-soft))}
 & #sidebar .sb-ver{color:rgb(var(--cf-text-soft))!important}
+
+/* Sidebar no estilo de referência, com a paleta laranja atual */
+& #sidebar{background:radial-gradient(130% 55% at 0% 0%,rgb(var(--cf-primary-2)/.22),transparent 60%),linear-gradient(180deg,rgb(var(--cf-primary-deep)) 0%,color-mix(in srgb,rgb(var(--cf-primary-deep)) 58%,#160800) 100%)!important;color:#fff!important;border-color:rgba(255,255,255,.12)!important}
+& #sidebar .nav-group{display:flex!important;flex-direction:column;gap:.15rem}
+& #sidebar .nav-group-title{display:block!important;padding:.25rem .8rem .2rem;font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.62)!important}
+& #sidebar .nav-group+.nav-group{margin:.35rem 0 0!important;padding:.35rem 0 0!important;border-top:1px solid rgba(255,255,255,.16)!important}
+& #sidebar .nav-btn:not(.text-gold-500){border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:.75rem!important;color:rgba(255,255,255,.88)!important}
+& #sidebar .nav-btn:not(.text-gold-500)>i{background:rgba(255,255,255,.13)!important;color:#fff!important;border-radius:.7rem!important}
+& #sidebar .nav-btn:not(.text-gold-500):focus-visible{outline:2px solid rgb(var(--cf-primary-2))!important;outline-offset:-2px}
+& #sidebar .nav-btn.text-gold-500{background:#fff!important;border:0!important;outline:0!important;border-radius:1rem!important;color:rgb(var(--cf-primary-deep))!important;box-shadow:0 12px 24px -16px rgba(35,12,0,.75)!important;font-weight:700}
+& #sidebar .nav-btn.text-gold-500 :is(i,span){color:rgb(var(--cf-primary-deep))!important}
+& #sidebar .nav-btn.text-gold-500>i{background:rgb(var(--cf-primary)/.14)!important;color:rgb(var(--cf-primary-deep))!important}
+& #sidebar .nav-btn.text-gold-500::after{background:rgb(var(--cf-primary))!important}
+& #sidebar .nav-btn.text-gold-500:focus-visible{outline:2px solid rgba(255,255,255,.9)!important;outline-offset:2px}
+& #backupBox{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.35rem!important;padding:.55rem .1rem .2rem!important;border-top:1px solid rgba(255,255,255,.18)!important}
+& #backupBox .sb-title{grid-column:1/-1;order:-3;padding:.15rem .7rem .2rem!important;font-size:.65rem!important;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.62)!important}
+& #backupBox .sb-item{display:flex;align-items:center;justify-content:flex-start;gap:.45rem;min-height:2.6rem;aspect-ratio:auto;padding:.35rem .5rem!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:.85rem!important;background:rgba(255,255,255,.07)!important;color:#fff!important;text-align:left;font-size:.72rem!important;font-weight:600;line-height:1.15}
+& #backupBox .sb-item:hover{border-color:rgba(255,255,255,.28)!important;background:rgba(255,255,255,.14)!important;color:#fff!important}
+& #backupBox .sb-item>i{display:grid;place-items:center;width:1.65rem!important;min-width:1.65rem!important;height:1.65rem;border-radius:.55rem!important;background:rgba(255,255,255,.14)!important;color:#fff!important;font-size:.8rem!important}
+& #backupBox .sb-item>span:not(.sb-two){display:block;flex:1;min-width:0;font-size:.72rem!important;line-height:1.15;white-space:normal;text-align:left}
+& #backupBox #nvBtn{order:-2;grid-column:1/-1;min-height:2.8rem;padding:.4rem .55rem!important;border-radius:.95rem!important}
+& #backupBox #nvBtn>span.sb-two{display:flex;flex:1;color:#fff!important;font-size:.72rem!important;text-align:left}
+& #backupBox #nvSub{color:rgba(255,255,255,.68)!important}
+& #backupBox .sb-ver{grid-column:1/-1;padding-top:.1rem!important;color:rgba(255,255,255,.5)!important;font-size:.62rem!important;text-align:center}
 & #mobileHeader{background:rgb(var(--cf-surface)/.92)!important;backdrop-filter:blur(12px);border-bottom:1px solid rgb(var(--cf-border))!important}
 & #mobileMenuBtn{color:rgb(var(--cf-text))!important;min-width:44px;min-height:44px}
 
@@ -8451,11 +8475,10 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden;flex-direction:colu
 #mobileHeader>.flex.items-center.gap-1{flex:0 0 auto;gap:.3rem}
 #sidebar{min-height:0!important;max-height:100vh;max-height:100dvh;overflow:hidden;overscroll-behavior-y:contain;justify-content:flex-start!important}
 html body #sidebar>div:first-child{display:flex;flex:1 1 auto!important;flex-direction:column;min-height:0;overflow:hidden}
-html body #sidebar nav{display:flex;flex:1 1 auto;flex-direction:column;gap:.35rem;justify-content:space-evenly;min-height:0;overflow-x:hidden!important;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
-#sidebar .nav-group{display:contents}
-#sidebar .nav-group-title{display:none}
+html body #sidebar nav{display:flex;flex:1 1 auto;flex-direction:column;gap:.35rem;justify-content:flex-start;min-height:0;overflow-x:hidden!important;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+#sidebar .nav-group{display:flex!important;flex-direction:column;gap:.15rem}
+#sidebar .nav-group-title{display:block!important}
 html body #sidebar .nav-group+.nav-group{margin:0;padding:0;border:0}
-#sidebar .nav-btn:is(.border,.text-gold-500):not(:focus-visible){outline:1px solid rgba(255,255,255,.45)!important;outline-offset:-2px}
 html body #backupBox{flex:0 0 auto!important}
 #bottomNav{display:grid;order:2;position:relative!important;inset:auto!important;flex:0 0 auto;width:auto;margin:0 .7rem calc(.6rem + env(safe-area-inset-bottom,0px))}
 main{order:1;flex:1 1 0%;height:auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
