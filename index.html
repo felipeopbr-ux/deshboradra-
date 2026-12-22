@@ -8449,8 +8449,13 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden;flex-direction:colu
 #brandLogoM{flex:0 0 auto}
 #mobileHeader h1,#mobileHeader p{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mobileHeader>.flex.items-center.gap-1{flex:0 0 auto;gap:.3rem}
-#sidebar{min-height:0!important;max-height:100vh;max-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;justify-content:flex-start!important}
-html body #sidebar>div:first-child{flex:0 0 auto!important;min-height:0;overflow:visible}
+#sidebar{min-height:0!important;max-height:100vh;max-height:100dvh;overflow:hidden;overscroll-behavior-y:contain;justify-content:flex-start!important}
+html body #sidebar>div:first-child{display:flex;flex:1 1 auto!important;flex-direction:column;min-height:0;overflow:hidden}
+html body #sidebar nav{display:flex;flex:1 1 auto;flex-direction:column;gap:.35rem;justify-content:space-evenly;min-height:0;overflow-x:hidden!important;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+#sidebar .nav-group{display:contents}
+#sidebar .nav-group-title{display:none}
+html body #sidebar .nav-group+.nav-group{margin:0;padding:0;border:0}
+#sidebar .nav-btn:is(.border,.text-gold-500):not(:focus-visible){outline:1px solid rgba(255,255,255,.45)!important;outline-offset:-2px}
 html body #backupBox{flex:0 0 auto!important}
 #bottomNav{display:grid;order:2;position:relative!important;inset:auto!important;flex:0 0 auto;width:auto;margin:0 .7rem calc(.6rem + env(safe-area-inset-bottom,0px))}
 main{order:1;flex:1 1 0%;height:auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
