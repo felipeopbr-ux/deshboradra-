@@ -1861,6 +1861,7 @@ return dateStr;
 function piggyTypeLabel(type) {
 return { deposit: 'Depósito', withdraw: 'Resgate', transfer_in: 'Transferência recebida', transfer_out: 'Transferência enviada' }[type] || type;
 }
+function r2(v){return Math.round((Number(v)+Number.EPSILON)*100)/100}
 function showToast(msg, type = 'success') {
 const toast = document.getElementById('toast');
 const content = document.getElementById('toastContent');
@@ -1874,7 +1875,7 @@ clearTimeout(window._tt); window._tt = setTimeout(() => toast.classList.add('hid
 function addIncome(e) {
 e.preventDefault();
 const desc = document.getElementById('incDesc').value;
-const amount = parseFloat(document.getElementById('incAmount').value);
+const amount = r2(parseFloat(document.getElementById('incAmount').value));
 if (!(amount > 0)) { showToast('Informe um valor maior que zero.', 'error'); return; }
 const date = document.getElementById('incDate').value;
 const category = document.getElementById('incCategory').value;
@@ -1896,7 +1897,7 @@ showToast('Entrada registrada com sucesso!');
 function addExpense(e) {
 e.preventDefault();
 const desc = document.getElementById('expDesc').value;
-const amount = parseFloat(document.getElementById('expAmount').value);
+const amount = r2(parseFloat(document.getElementById('expAmount').value));
 if (!(amount > 0)) { showToast('Informe um valor maior que zero.', 'error'); return; }
 const date = document.getElementById('expDate').value;
 const category = document.getElementById('expCategory').value;
@@ -2312,7 +2313,7 @@ function savePiggyTransaction(e) {
 e.preventDefault();
 const sourceId = document.getElementById('piggyTxSourceId').value;
 const type = document.getElementById('piggyTxType').value;
-const amount = parseFloat(document.getElementById('piggyTxAmount').value);
+const amount = r2(parseFloat(document.getElementById('piggyTxAmount').value));
 if (!(amount > 0)) { showToast('Informe um valor maior que zero.', 'error'); return; }
 const desc = document.getElementById('piggyTxDesc').value || 'Movimentação';
 const selectedMonth = document.getElementById('piggyMonthFilter');
@@ -2325,28 +2326,28 @@ const today = `${chosenYear}-${String(chosenMonth + 1).padStart(2, '0')}-${Strin
 const source = appState.piggybanks.find(p => p.id === sourceId);
 if (!source) return;
 if (type === 'deposit') {
-source.amount += amount;
+source.amount = r2(source.amount + amount);
 appState.piggyLogs.push({ id: uid(), piggyId: sourceId, type: 'deposit', amount, desc, date: today });
 } else if (type === 'withdraw') {
 if (source.amount < amount) {
 showToast('Saldo insuficiente neste cofrinho!', 'error');
 return;
 }
-source.amount -= amount;
+source.amount = r2(source.amount - amount);
 appState.piggyLogs.push({ id: uid(), piggyId: sourceId, type: 'withdraw', amount, desc, date: today });
 } else if (type === 'transfer') {
 const targetId = document.getElementById('piggyTxTargetId').value;
 const target = appState.piggybanks.find(p => p.id === targetId);
-if (!target) {
-showToast('Selecione um cofrinho de destino.', 'error');
+if (!target || target.id === source.id) {
+showToast(target ? 'Escolha um cofrinho de destino diferente.' : 'Selecione um cofrinho de destino.', 'error');
 return;
 }
 if (source.amount < amount) {
 showToast('Saldo insuficiente para transferir!', 'error');
 return;
 }
-source.amount -= amount;
-target.amount += amount;
+source.amount = r2(source.amount - amount);
+target.amount = r2(target.amount + amount);
 appState.piggyLogs.push({ id: uid(), piggyId: sourceId, type: 'transfer_out', amount, desc: `Transf. para ${target.name}`, date: today });
 appState.piggyLogs.push({ id: uid(), piggyId: targetId, type: 'transfer_in', amount, desc: `Transf. de ${source.name}`, date: today });
 }
@@ -2592,7 +2593,7 @@ function accBalance(a) {
 let b = Number(a.initial) || 0;
 appState.transactions.forEach(t => { if (t.account === a.id) b += t.type === 'income' ? t.amount : -t.amount; });
 (appState.transfers || []).forEach(f => { if (f.to === a.id) b += f.amount; if (f.from === a.id) b -= f.amount; });
-return b;
+return r2(b);
 }
 function fillAccSelects() { ['incAccount', 'expAccount', 'piggyTxAccount'].forEach(i => { const e = document.getElementById(i); if (e) { const v = e.value; e.innerHTML = accOpts(v); e.value = v; } }); }
 function addAccount() {
@@ -2631,7 +2632,7 @@ if (a) a.initial = (Number(a.initial) || 0) - net;
 saveData(); renderAccounts(); updateDashboard(); showToast(`${n} lançamentos atribuídos. O saldo da conta não mudou.`);
 }
 function addTransfer() {
-const g = i => document.getElementById(i).value, amount = parseFloat(g('tfAmt')), from = g('tfFrom'), to = g('tfTo');
+const g = i => document.getElementById(i).value, amount = r2(parseFloat(g('tfAmt'))), from = g('tfFrom'), to = g('tfTo');
 if (!(amount > 0) || !from || !to || from === to) return showToast('Escolha duas contas diferentes e um valor.', 'error');
 appState.transfers.push({ id: uid(), from, to, amount, date: g('tfDate') || localToday(), desc: g('tfDesc').trim() });
 saveData(); renderAccounts(); showToast('Transferência registrada!');
@@ -4202,7 +4203,7 @@ try { if (!window._accNoSet && sessionStorage.getItem('ff_set_tab') === 'contas'
 window.accManageHTML = function () { window._accNoSet = true; try { renderAccounts(); } finally { window._accNoSet = false; } return window._accManage || ''; };
 window.acGo = function () { switchTab('accounts'); };
 window.addTransfer = function () {
-const g = i => $(i).value, amount = parseFloat(g('tfAmt')), from = g('tfFrom'), to = g('tfTo'), date = g('tfDate') || localToday(), desc = g('tfDesc').trim();
+const g = i => $(i).value, amount = r2(parseFloat(g('tfAmt'))), from = g('tfFrom'), to = g('tfTo'), date = g('tfDate') || localToday(), desc = g('tfDesc').trim();
 if (!(amount > 0) || !from || !to || from === to) return showToast('Escolha dois destinos diferentes e um valor.', 'error');
 const pf = from.startsWith('pg:'), pt = to.startsWith('pg:');
 if (pf && pt) return showToast('Para mover entre cofrinhos, use a aba Cofrinhos.', 'error');
@@ -4213,7 +4214,7 @@ if (!p) return showToast('Cofrinho não encontrado.', 'error');
 const acc = appState.accounts.find(a => a.id === (pf ? to : from));
 if (pf && (Number(p.amount) || 0) < amount - 0.001) return showToast('Saldo insuficiente neste cofrinho!', 'error');
 const log = { id: 'pl_' + uid(), piggyId: p.id, type: pf ? 'withdraw' : 'deposit', amount, desc: (pf ? 'Transferência para ' : 'Transferência de ') + (acc ? acc.name : 'conta') + (desc ? ' · ' + desc : ''), date };
-p.amount = (Number(p.amount) || 0) + (pf ? -amount : amount);
+p.amount = r2((Number(p.amount) || 0) + (pf ? -amount : amount));
 appState.piggyLogs = appState.piggyLogs || []; appState.piggyLogs.push(log); rec.logId = log.id;
 }
 appState.transfers.push(rec); saveData(); refreshAll(); renderAccounts(); showToast('Transferência registrada!');
@@ -4226,7 +4227,7 @@ const p = appState.piggybanks.find(x => 'pg:' + x.id === (pf ? f.from : f.to));
 if (p) {
 const delta = pf ? f.amount : -f.amount;
 if ((Number(p.amount) || 0) + delta < -0.001) return showToast('Não dá para desfazer: o cofrinho ficaria negativo.', 'error');
-p.amount = (Number(p.amount) || 0) + delta;
+p.amount = r2((Number(p.amount) || 0) + delta);
 }
 if (f.logId) appState.piggyLogs = (appState.piggyLogs || []).filter(l => l.id !== f.logId);
 }
@@ -8426,5 +8427,27 @@ html[data-theme=light] #ffD .ct{background:rgb(var(--c-hover));border:1px solid 
 html[data-theme=light] #ffD .tx{border-top-color:rgb(var(--c-border))}
 html[data-theme=light] body :is(.text-gray-400,.text-gray-500){color:rgb(71 80 100)!important}
 </style>
+<style id="ff-m1-css">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,select,label,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:767px){
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){font-size:16px!important}
+html body main :is(button,select,a.nb-b,.nb-b,.nb-tabs button,.an-seg button,#monthBar button,[onclick]:is(button,a)):not(.ffnt){min-height:44px}
+html body main :is(button,[role=button]):not(.ffnt):not(.pg-ic){min-width:44px}
+html body main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select):not(.bg-transparent){min-height:44px}
+html:root:root body :is(#monthBar button,#filterYear,#filterMonth,#monthBar+*button){min-height:44px!important;min-width:44px}
+html:root:root body #filterYear{min-width:80px}
+@media(max-width:767px){html:root:root body .sk-arr{width:44px;height:44px;min-height:44px!important}html:root:root body #tab-settings button{min-height:44px}}
+html:root:root body :is([data-theme-btn],button[onclick*=setPref]){min-width:44px;min-height:44px}
+html body main input[type=checkbox],html body main input[type=radio]{width:22px;height:22px}
+html body main{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom,0px))!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+html body :is(.ffd-ov,.fixed.inset-0)>*{max-height:calc(100dvh - 1.5rem);overflow-y:auto;overscroll-behavior:contain}
+}
+</style>
+<script id="ff-m1-js">
+(function(){try{if(!matchMedia('(pointer:coarse)').matches)return;
+document.addEventListener('focusin',function(e){var t=e.target;if(!t||!/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))return;setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});
+}catch(_){}})();
+</script>
 </body>
 </html>
